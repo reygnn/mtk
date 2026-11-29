@@ -282,7 +282,7 @@ static const struct wl_callback_listener frame_listener = { frame_done };
 static int draw(struct mtk_window *win)
 {
 	int s = mtk_draw_scale(win->w, win->h, win->scale);
-	/* Past what even scale 1 allows the buffer is cut: no output is that large. */
+	/* Past what even scale 1 allows the buffer is cut, a bug in BUGS.md. */
 	int bw = win->w * s > MTK_CAIRO_MAX ? MTK_CAIRO_MAX : win->w * s;
 	int bh = win->h * s > MTK_CAIRO_MAX ? MTK_CAIRO_MAX : win->h * s;
 	if (bh > INT32_MAX / 4 / bw)
