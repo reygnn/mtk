@@ -17,7 +17,7 @@
 #include <xkbcommon/xkbcommon.h>
 #include <xkbcommon/xkbcommon-compose.h>
 
-#define MTK_VERSION "0.16.0"
+#define MTK_VERSION "0.17.0"
 
 /* ---- colours (color.c) ---------------------------------------------------- */
 
@@ -203,6 +203,11 @@ int mtk_buffer_scale(int factor);
  * can hold, so that a huge window is drawn at a lower scale and enlarged by the
  * compositor. At least 1. */
 int mtk_draw_scale(int w, int h, int s);
+
+/* A size the client sets, *w x *h, held to what scale 1 can draw: at most
+ * MTK_CAIRO_MAX a side, the width first, then the height to keep the buffer below
+ * 2 GiB. */
+void mtk_size_cap(int *w, int *h);
 
 /* The seats the compositor has announced and not removed, oldest first: one is
  * bound, the others wait for it to go. */
@@ -463,7 +468,7 @@ struct mtk_window_listener {
 struct mtk_window_config {
 	const char *app_id;     /* NULL: the mtk_config's name */
 	const char *title;      /* NULL: the app_id */
-	int width, height;      /* the size until the compositor sets one */
+	int width, height;      /* the size until the compositor sets one, mtk_size_cap */
 	int fixed;              /* always that size: min and max size alike */
 	int min_width, min_height;
 	int server_decoration;  /* ask for mwc's frame with xdg-decoration */
@@ -496,8 +501,8 @@ void mtk_popup_position(const struct mtk_window *popup, int *x, int *y);
 
 /* Paint again, at the next frame. */
 void mtk_window_redraw(struct mtk_window *w);
-/* The client's own size; for a fixed window also its min and max size. While not
- * maximized, fullscreen or tiled it is the free size too. */
+/* The client's own size, held by mtk_size_cap; for a fixed window also its min and
+ * max size. While not maximized, fullscreen or tiled it is the free size too. */
 void mtk_window_set_size(struct mtk_window *w, int width, int height);
 void mtk_window_set_min_size(struct mtk_window *w, int width, int height);
 void mtk_window_set_title(struct mtk_window *w, const char *title);

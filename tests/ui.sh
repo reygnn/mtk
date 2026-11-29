@@ -414,12 +414,11 @@ sed -i '/outputScale/d' "$XDG_CONFIG_HOME/mwc/mwmrc"
 reload_mwc
 
 # ---- past what even scale 1 holds ------------------------------------------------
-# A size the client sets is held to no limit, only one from a configure is. 40000
-# wide gets a buffer cut to Cairo's 32767, while the client and the compositor are
-# told 40000. A bug in BUGS.md: fixed either way, one of the two checks fails.
+# 40000 wide is held to Cairo's 32767 at scale 1, and the client and the compositor
+# are told so: what mtk says is the size of the surface.
 MTKDEMO_FIXED=1 MTKDEMO_WIDTH=40000 start_demo
-check "mtk tells the client 40000" "[ \"\$(ds size)\" = 40000x120 ]"
-check "the surface is cut to 32767" "[ \"\$(get mtkdemo w)\" = 32767 ]"
+check "mtk tells the client 32767" "[ \"\$(ds size)\" = 32767x120 ]"
+check "the surface is 32767" "[ \"\$(get mtkdemo w)\" = 32767 ]"
 quit_demo Escape
 
 # ---- IRIX's client palette -------------------------------------------------------

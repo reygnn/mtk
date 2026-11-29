@@ -17,7 +17,9 @@ wl_compositor 6. A fractional scale is drawn at the next integer and scaled down
 the compositor; a compositor with wl_compositor 4 or 5 never asks, and there the
 window stays at scale 1. A scale above 16 is drawn at 16. A window too large for
 Cairo's 32767 pixels at its scale is drawn at a lower one and enlarged by the
-compositor.
+compositor. A size the client sets is held to what scale 1 draws, 32767 a side,
+the width first, then the height for a buffer below 2 GiB; one from a configure
+stops at 8192.
 
 A lost connection, a failed buffer allocation and a failed poll print why and exit
 with 1: the clients have nothing to save.

@@ -7,13 +7,7 @@ in CAVEATS.md.
 
 ## In mtk
 
-### Windows
-
-A window the client makes past 32767 pixels a side, or past 2 GiB of buffer, at
-scale 1 gets a buffer cut to that size, the width first: the window is shown that
-much smaller, without its right and bottom. `mtk_window_size` and the paint callback
-keep the full size, and a fixed window tells it the compositor as its minimum and
-maximum. A size from a configure stops at `MTK_MAX_SIZE` and is never cut.
+None known.
 
 
 ## Outside mtk

@@ -281,13 +281,9 @@ static const struct wl_callback_listener frame_listener = { frame_done };
 /* 0 if the compositor holds both buffers: try again after a release. */
 static int draw(struct mtk_window *win)
 {
+	/* Scale 1 always fits: mtk_size_cap and MTK_MAX_SIZE hold every size. */
 	int s = mtk_draw_scale(win->w, win->h, win->scale);
-	/* Past what even scale 1 allows the buffer is cut, a bug in BUGS.md. */
-	int bw = win->w * s > MTK_CAIRO_MAX ? MTK_CAIRO_MAX : win->w * s;
-	int bh = win->h * s > MTK_CAIRO_MAX ? MTK_CAIRO_MAX : win->h * s;
-	if (bh > INT32_MAX / 4 / bw)
-		bh = INT32_MAX / 4 / bw;
-	struct shmbuf *b = get_buffer(win, bw, bh);
+	struct shmbuf *b = get_buffer(win, win->w * s, win->h * s);
 	if (!b)
 		return 0;
 	cairo_t *cr = b->cr;
@@ -1042,6 +1038,7 @@ struct mtk_window *mtk_window_new(struct mtk *m, const struct mtk_window_config 
 		.min_w = c->min_width, .min_h = c->min_height, .sized_w = -1,
 		.sized_h = -1,
 	};
+	mtk_size_cap(&win->w, &win->h);
 	win->free_w = win->w;
 	win->free_h = win->h;
 	win->next = m->windows;
@@ -1121,7 +1118,10 @@ void mtk_window_redraw(struct mtk_window *win)
 
 void mtk_window_set_size(struct mtk_window *win, int w, int h)
 {
-	if (w < 1 || h < 1 || (w == win->w && h == win->h && win->sized_w >= 0))
+	if (w < 1 || h < 1)
+		return;
+	mtk_size_cap(&w, &h);
+	if (w == win->w && h == win->h && win->sized_w >= 0)
 		return;
 	win->w = w;
 	win->h = h;
@@ -1185,6 +1185,7 @@ struct mtk_window *mtk_popup_new(struct mtk_window *parent,
 		.scale = parent->scale, .w = c->width > 0 ? c->width : 1,
 		.h = c->height > 0 ? c->height : 1, .pop_x = c->x, .pop_y = c->y,
 	};
+	mtk_size_cap(&win->w, &win->h);
 	win->next = m->windows;
 	m->windows = win;
 	win->surface = wl_compositor_create_surface(m->compositor);
