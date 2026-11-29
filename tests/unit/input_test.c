@@ -1,5 +1,5 @@
 /* input_test.c - input.c: keys through a real xkbcommon keymap and compose table,
- * key repeat, seats, cursor sizes. */
+ * key repeat, seats, cursor sizes, window sizes. */
 #define _GNU_SOURCE
 #include <limits.h>
 #include <stdio.h>
@@ -288,6 +288,10 @@ TEST(cursor)
 	CHECK_INT(mtk_buffer_scale(-3), 0);
 	CHECK_INT(mtk_buffer_scale(2), 2);
 	CHECK_INT(mtk_buffer_scale(100), 16);
+}
+
+TEST(size)
+{
 	/* Past what Cairo draws: the largest scale that fits, at least 1. */
 	CHECK_INT(mtk_draw_scale(9000, 120, 4), 3);
 	CHECK_INT(mtk_draw_scale(8191, 120, 4), 4);
@@ -406,6 +410,7 @@ int main(void)
 	RUN(scroll);
 	RUN(configure_size);
 	RUN(cursor);
+	RUN(size);
 	xkb_state_unref(st);
 	xkb_keymap_unref(map);
 	xkb_context_unref(ctx);
