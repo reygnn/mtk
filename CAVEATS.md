@@ -27,7 +27,8 @@ with 1: the clients have nothing to save.
 
 ## Input
 
-One seat at a time: the oldest announced, the next one when it goes.
+One seat at a time: the oldest announced, the next one when it goes, however many
+there are.
 
 When the keyboard leaves, the modifiers held are forgotten, and when the pointer
 goes, its window hears a leave. mwc sends the keyboard's state with every enter and
