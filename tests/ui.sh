@@ -445,6 +445,19 @@ st=$?
 	fail "a failing poll: status $st, \"$err\""
 echo "ok: a failing poll is told as such"
 
+# ---- a buffer that cannot be made -------------------------------------------------
+# Each call by its name: a kernel without memfd_create is not out of memory.
+for call in memfd_create ftruncate mmap; do
+	err=$(FAILBUF=$call LD_PRELOAD=$MTK_DIR/build/failbuf.so WAYLAND_DISPLAY=wayland-0 \
+		"$MTK_DIR/build/mtkdemo" 2>&1 >/dev/null)
+	st=$?
+	case $call in memfd_create) why="Function not implemented" ;;
+	*) why="Cannot allocate memory" ;; esac
+	[ $st = 1 ] && [ "$err" = "mtkdemo: cannot create a 300x120 buffer: $call: $why" ] ||
+		fail "a failing $call: status $st, \"$err\""
+	echo "ok: a failing $call is told as such"
+done
+
 stop_mwc
 grep -q 'ERROR: AddressSanitizer\|runtime error' "$DEMO_LOG" &&
 	fail "the sanitizers report in $DEMO_LOG"

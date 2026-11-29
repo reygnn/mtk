@@ -181,20 +181,32 @@ static void buf_release(void *data, struct wl_buffer *wl)
 
 static const struct wl_buffer_listener buf_listener = { buf_release };
 
+static _Noreturn void buf_fail(struct mtk *m, int w, int h, const char *call)
+{
+	fprintf(stderr, "%s: cannot create a %dx%d buffer: %s: %s\n", m->cfg.name, w, h,
+		call, strerror(errno));
+	exit(1);
+}
+
 static struct shmbuf *buf_new(struct mtk *m, int w, int h)
 {
 	int stride = cairo_format_stride_for_width(CAIRO_FORMAT_RGB24, w);
 	size_t size = (size_t)stride * h;
 	struct shmbuf *b = calloc(1, sizeof *b);
-	int fd = memfd_create(m->cfg.name, MFD_CLOEXEC);
-	void *data = MAP_FAILED;
-	if (b && fd >= 0 && ftruncate(fd, size) == 0)
-		data = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
-	if (data == MAP_FAILED) {
-		fprintf(stderr, "%s: no memory for a %dx%d buffer: %s\n", m->cfg.name, w,
-			h, strerror(errno));
+	if (!b) {
+		fprintf(stderr, "%s: out of memory\n", m->cfg.name);
 		exit(1);
 	}
+	/* The call that failed, not "no memory": memfd_create is missing before
+	 * Linux 3.17, and backports make the kernel's version no test. */
+	int fd = memfd_create(m->cfg.name, MFD_CLOEXEC);
+	if (fd < 0)
+		buf_fail(m, w, h, "memfd_create");
+	if (ftruncate(fd, size) != 0)
+		buf_fail(m, w, h, "ftruncate");
+	void *data = mmap(NULL, size, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
+	if (data == MAP_FAILED)
+		buf_fail(m, w, h, "mmap");
 	struct wl_shm_pool *pool = wl_shm_create_pool(m->shm, fd, size);
 	b->wl = wl_shm_pool_create_buffer(pool, 0, w, h, stride, WL_SHM_FORMAT_XRGB8888);
 	wl_shm_pool_destroy(pool);
